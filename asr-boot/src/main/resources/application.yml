@@ -1,0 +1,89 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: asr-service
+  lifecycle:
+    timeout-per-shutdown-phase: 40s
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  mvc:
+    async:
+      request-timeout: 35s
+
+asr:
+  model:
+    name: ${ASR_MODEL_NAME:paraformer-zh}
+    version: ${ASR_MODEL_VERSION:1.0.0}
+    directory: ${ASR_MODEL_DIR:/opt/asr/models/paraformer-zh}
+    warmup-enabled: ${ASR_WARMUP_ENABLED:true}
+    verify-checksum: ${ASR_VERIFY_CHECKSUM:true}
+    fail-fast-on-startup: ${ASR_FAIL_FAST:true}
+  runtime:
+    provider: ${ASR_ORT_PROVIDER:CPU}
+    intra-op-threads: ${ASR_ORT_INTRA_THREADS:2}
+    inter-op-threads: ${ASR_ORT_INTER_THREADS:1}
+    execution-mode: ${ASR_ORT_EXECUTION_MODE:SEQUENTIAL}
+    optimization-level: ${ASR_ORT_OPT_LEVEL:ALL_OPT}
+  execution:
+    workers: ${ASR_WORKERS:2}
+    queue-capacity: ${ASR_QUEUE_CAPACITY:16}
+    queue-timeout: ${ASR_QUEUE_TIMEOUT:2s}
+    request-timeout: ${ASR_REQUEST_TIMEOUT:30s}
+    drain-timeout: ${ASR_DRAIN_TIMEOUT:30s}
+  audio:
+    sample-rate: 16000
+    channels: 1
+    max-duration: 60s
+    max-upload-size: 10MB
+    allowed-formats:
+      - wav
+      - pcm
+  websocket:
+    ws-path: ${ASR_WS_PATH:/v1/asr/stream}
+    compat-path: ${ASR_COMPAT_PATH:/}
+    auth-tokens: []
+    max-connections: ${ASR_MAX_CONNECTIONS:50}
+    max-message-size: ${ASR_MAX_MESSAGE_SIZE:1048576}
+    max-queue-size: ${ASR_WS_MAX_QUEUE_SIZE:32}
+    nn-pool-size: ${ASR_NN_POOL_SIZE:1}
+    drain-timeout: ${ASR_WS_DRAIN_TIMEOUT:60s}
+    ready-greeting-delay: ${ASR_WS_READY_DELAY:100ms}
+    server-ping-interval: ${ASR_WS_PING_INTERVAL:25s}
+    idle-timeout: ${ASR_WS_IDLE_TIMEOUT:120s}
+    endpoint:
+      rule1-min-trailing-silence: 2.4
+      rule2-min-trailing-silence: 1.2
+      rule3-min-utterance-length: 20.0
+      tail-padding-seconds: 0.3
+      silence-rms-threshold: 0.008
+      partial-interval-seconds: 0.25
+    punct:
+      enabled: ${ASR_PUNCT_ENABLED:false}
+    log:
+      recognition-results: true
+      audio-frames: ${ASR_LOG_AUDIO_FRAMES:false}
+      per-connection-stats: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+      group:
+        readiness:
+          include: readinessState,asrModel
+        liveness:
+          include: livenessState

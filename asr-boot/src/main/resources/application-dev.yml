@@ -1,0 +1,12 @@
+asr:
+  model:
+    directory: ${ASR_MODEL_DIR:./models/paraformer-zh}
+    fail-fast-on-startup: false
+  execution:
+    workers: 2
+    queue-capacity: 8
+
+management:
+  endpoint:
+    health:
+      show-details: always
